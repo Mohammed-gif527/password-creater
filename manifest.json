@@ -1,0 +1,11 @@
+{
+  "name": "مُنشئ كلمات السر",
+  "short_name": "كلمات السر",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0c29",
+  "theme_color": "#0f0c29",
+  "lang": "ar",
+  "dir": "rtl"
+}

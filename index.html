@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f0c29">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="كلمات السر">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🔐</text></svg>">
+    <title>مُنشئ كلمات السر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        :root {
+            --bg1: #0f0c29;
+            --bg2: #302b63;
+            --bg3: #24243e;
+            --accent: #7c5cfc;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            transition: background 0.5s;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px 20px;
+            max-width: 450px;
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .menu-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            letter-spacing: 2px;
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 55px;
+            right: 15px;
+            background: rgba(20,20,50,0.97);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            min-width: 200px;
+            padding: 5px 0;
+            display: none;
+            z-index: 20;
+        }
+        .dropdown.show { display: block; }
+
+        .dropdown button {
+            display: block;
+            width: 100%;
+            padding: 13px 18px;
+            background: none;
+            border: none;
+            color: #ddd;
+            text-align: right;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .dropdown button:active { background: rgba(124,92,252,0.3); color: white; }
+        .dropdown hr { border-color: rgba(255,255,255,0.08); margin: 3px 0; }
+
+        .header {
+            text-align: center;
+            margin: 10px 0 25px;
+        }
+        .header .icon { font-size: 50px; animation: float 3s infinite; }
+        @keyframes float {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .header h1 { color: white; font-size: 24px; margin-top: 5px; }
+        .header p { color: #aaa; font-size: 12px; }
+
+        .password-box {
+            background: rgba(0,0,0,0.35);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255,255,255,0.15);
+        }
+        .password-box input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .copy-btn {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .copy-btn:active { transform: scale(0.92); }
+
+        .strength-bar-outer {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-bottom: 6px;
+            overflow: hidden;
+        }
+        .strength-bar-inner {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: 0.4s;
+        }
+        .strength-text {
+            color: #aaa;
+            font-size: 12px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .options { margin-bottom: 20px; }
+        .option-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ddd;
+            font-size: 14px;
+            padding: 5px 0;
+        }
+        .option-row input[type="range"] {
+            width: 100px;
+            accent-color: var(--accent);
+        }
+        .option-row .len-val {
+            color: var(--accent);
+            font-weight: bold;
+            min-width: 22px;
+            text-align: center;
+        }
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 3px 0;
+        }
+        .toggle input {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+        }
+
+        .gen-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent), #5b3cc4);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+        .gen-btn:active { transform: scale(0.96); }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #2ecc71;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.4s;
+            z-index: 100;
+            pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+        .modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: rgba(25,25,55,0.97);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 20px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .modal-header h3 { color: white; font-size: 18px; }
+        .modal-close {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .color-item {
+            height: 55px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+        .color-item.selected { border-color: white; }
+
+        .history-item {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            gap: 8px;
+        }
+        .history-item button {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .empty-msg { text-align: center; color: #777; padding: 30px; font-size: 13px; }
+        .clear-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+            background: rgba(231,76,60,0.25);
+            border: 1px solid rgba(231,76,60,0.4);
+            border-radius: 10px;
+            color: #e74c3c;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <button class="menu-btn" onclick="toggleMenu()">•••</button>
+    <div class="dropdown" id="menu">
+        <button onclick="openColors()">🎨 تغيير اللون</button>
+        <button onclick="openHistory()">📜 السجل</button>
+        <hr>
+        <button onclick="genMultiple()">📋 توليد 5 كلمات</button>
+        <button onclick="toggleSimilar()">🚫 استبعاد المتشابهة</button>
+        <hr>
+        <button onclick="saveFile()">💾 حفظ بملف</button>
+        <button onclick="resetAll()">🔄 إعادة ضبط</button>
+    </div>
+
+    <div class="header">
+        <div class="icon">🔐</div>
+        <h1>مُنشئ كلمات السر</h1>
+        <p>كلمة سر قوية وآمنة بنقرة واحدة</p>
+    </div>
+
+    <div class="password-box">
+        <input type="text" id="passOutput" readonly placeholder="اضغط توليد...">
+        <button class="copy-btn" onclick="copyPass()">📋 نسخ</button>
+    </div>
+
+    <div class="strength-bar-outer"><div class="strength-bar-inner" id="bar"></div></div>
+    <span class="strength-text" id="strengthLabel">القوة: --</span>
+
+    <div class="options">
+        <div class="option-row">
+            <span>طول كلمة السر</span>
+            <span><input type="range" id="lenSlider" min="4" max="16" value="12" oninput="updateLen()"> <span class="len-val" id="lenVal">12</span></span>
+        </div>
+        <label class="toggle"><input type="checkbox" id="chkLower" checked> أحرف صغيرة (a-z)</label>
+        <label class="toggle"><input type="checkbox" id="chkUpper" checked> أحرف كبيرة (A-Z)</label>
+        <label class="toggle"><input type="checkbox" id="chkNums" checked> أرقام (0-9)</label>
+        <label class="toggle"><input type="checkbox" id="chkSyms" checked> رموز (!@#)</label>
+    </div>
+
+    <button class="gen-btn" onclick="generate()">⚡ توليد كلمة سر</button>
+</div>
+
+<div class="modal" id="colorModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>🎨 اختر اللون</h3><button class="modal-close" onclick="closeColors()">✕</button></div>
+        <div class="color-grid" id="colorGrid"></div>
+    </div>
+</div>
+
+<div class="modal" id="historyModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>📜 السجل</h3><button class="modal-close" onclick="closeHistory()">✕</button></div>
+        <div id="historyList"><div class="empty-msg">لا توجد كلمات سر محفوظة</div></div>
+        <button class="clear-btn" onclick="clearHist()">🗑️ مسح الكل</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ المتغيرات ============
+const passOutput = document.getElementById('passOutput');
+const lenSlider = document.getElementById('lenSlider');
+const lenVal = document.getElementById('lenVal');
+const bar = document.getElementById('bar');
+const strengthLabel = document.getElementById('strengthLabel');
+const toast = document.getElementById('toast');
+const menu = document.getElementById('menu');
+const colorModal = document.getElementById('colorModal');
+const historyModal = document.getElementById('historyModal');
+const historyList = document.getElementById('historyList');
+const colorGrid = document.getElementById('colorGrid');
+const chkLower = document.getElementById('chkLower');
+const chkUpper = document.getElementById('chkUpper');
+const chkNums = document.getElementById('chkNums');
+const chkSyms = document.getElementById('chkSyms');
+
+let excludeSimilar = false;
+let toastTimer;
+
+// ============ الألوان ============
+const themes = [
+    { name:'بنفسجي', c1:'#0f0c29', c2:'#302b63', c3:'#24243e', a:'#7c5cfc' },
+    { name:'أزرق', c1:'#0c1929', c2:'#1a3a5c', c3:'#0d2137', a:'#3498db' },
+    { name:'أخضر', c1:'#0a1a12', c2:'#1a3a2a', c3:'#0d2618', a:'#2ecc71' },
+    { name:'أحمر', c1:'#1a0a0a', c2:'#3d1a1a', c3:'#260d0d', a:'#e74c3c' },
+    { name:'برتقالي', c1:'#1a1005', c2:'#3d2810', c3:'#261a08', a:'#f39c12' },
+    { name:'وردي', c1:'#1a0a15', c2:'#3d1a30', c3:'#260d1f', a:'#e91e63' },
+    { name:'ذهبي', c1:'#1a1505', c2:'#3d300a', c3:'#262008', a:'#f1c40f' },
+    { name:'أسود', c1:'#000', c2:'#1a1a1a', c3:'#0d0d0d', a:'#fff' },
+    { name:'سماوي', c1:'#0a1a2a', c2:'#1a3a5a', c3:'#0d2840', a:'#00bcd4' },
+];
+let themeIdx = 0;
+
+// ============ دوال الألوان ============
+function buildColors() {
+    colorGrid.innerHTML = themes.map((t,i) => 
+        `<div class="color-item${i===themeIdx?' selected':''}" style="background:linear-gradient(135deg,${t.c1},${t.c2},${t.c3})" onclick="setTheme(${i})">${t.name}</div>`
+    ).join('');
+}
+function setTheme(i) {
+    themeIdx = i;
+    const t = themes[i];
+    document.documentElement.style.setProperty('--bg1', t.c1);
+    document.documentElement.style.setProperty('--bg2', t.c2);
+    document.documentElement.style.setProperty('--bg3', t.c3);
+    document.documentElement.style.setProperty('--accent', t.a);
+    document.body.style.background = `linear-gradient(135deg, ${t.c1}, ${t.c2}, ${t.c3})`;
+    document.querySelector('meta[name="theme-color"]').content = t.c1;
+    localStorage.setItem('pwTheme', i);
+    buildColors();
+    toastMsg('🎨 ' + t.name, t.a);
+}
+function openColors() { menu.classList.remove('show'); buildColors(); colorModal.classList.add('open'); }
+function closeColors() { colorModal.classList.remove('open'); }
+
+// ============ دوال السجل ============
+function getHistory() {
+    try { return JSON.parse(localStorage.getItem('pwHistory') || '[]'); }
+    catch(e) { return []; }
+}
+function saveHistory(h) {
+    if (h.length > 20) h = h.slice(-20);
+    localStorage.setItem('pwHistory', JSON.stringify(h));
+}
+function addHistory(pw) {
+    if (!pw) return;
+    const h = getHistory();
+    if (h.length && h[h.length-1].pw === pw) return;
+    h.push({ pw, date: new Date().toLocaleString('ar-SA') });
+    saveHistory(h);
+}
+function renderHistory() {
+    const h = getHistory();
+    if (!h.length) { historyList.innerHTML = '<div class="empty-msg">📭 لا توجد كلمات سر محفوظة</div>'; return; }
+    historyList.innerHTML = h.reverse().map(item =>
+        `<div class="history-item"><span>${esc(item.pw)}</span><button onclick="copyText('${esc(item.pw)}')">📋 نسخ</button></div>`
+    ).join('');
+}
+function esc(s) { return s.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function openHistory() { menu.classList.remove('show'); renderHistory(); historyModal.classList.add('open'); }
+function closeHistory() { historyModal.classList.remove('open'); }
+function clearHist() {
+    if (confirm('مسح جميع الكلمات المحفوظة؟')) {
+        localStorage.removeItem('pwHistory');
+        renderHistory();
+        toastMsg('🗑️ تم المسح', '#e74c3c');
+    }
+}
+
+// ============ دوال كلمة السر ============
+function updateLen() { lenVal.textContent = lenSlider.value; generate(); }
+function generate() {
+    const len = +lenSlider.value;
+    let lo = 'abcdefghijklmnopqrstuvwxyz';
+    let up = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let nu = '0123456789';
+    let sy = '!@#$%^&*()_+-=[]{}|;:,.<>?/~';
+    if (excludeSimilar) {
+        lo = 'abcdefghjkmnpqrstuvwxyz';
+        up = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+        nu = '23456789';
+    }
+    let chars = '', must = [];
+    if (chkLower.checked) { chars += lo; must.push(lo[Math.floor(Math.random()*lo.length)]); }
+    if (chkUpper.checked) { chars += up; must.push(up[Math.floor(Math.random()*up.length)]); }
+    if (chkNums.checked) { chars += nu; must.push(nu[Math.floor(Math.random()*nu.length)]); }
+    if (chkSyms.checked) { chars += sy; must.push(sy[Math.floor(Math.random()*sy.length)]); }
+    if (!chars) { chkLower.checked = true; return generate(); }
+
+    let arr = [...must];
+    while (arr.length < len) arr.push(chars[Math.floor(Math.random()*chars.length)]);
+    for (let i = arr.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    const pw = arr.join('');
+    passOutput.value = pw;
+    updateStrength(pw);
+}
+function updateStrength(pw) {
+    if (!pw) { bar.style.width='0%'; strengthLabel.textContent='القوة: --'; return; }
+    let s = 0;
+    if (pw.length>=12) s+=2; else if (pw.length>=8) s+=1; else s+=0.5;
+    if (/[a-z]/.test(pw)) s++;
+    if (/[A-Z]/.test(pw)) s++;
+    if (/[0-9]/.test(pw)) s++;
+    if (/[^a-zA-Z0-9]/.test(pw)) s+=2;
+    let txt, clr, pct;
+    if (s<=2) { txt='ضعيفة 😟'; clr='#e74c3c'; pct=25; }
+    else if (s<=4) { txt='متوسطة 😐'; clr='#f39c12'; pct=50; }
+    else if (s<=6) { txt='قوية 💪'; clr='#2ecc71'; pct=75; }
+    else { txt='قوية جداً 🔥'; clr='#27ae60'; pct=100; }
+    bar.style.width = pct+'%';
+    bar.style.background = clr;
+    strengthLabel.textContent = 'القوة: '+txt;
+    strengthLabel.style.color = clr;
+}
+
+// ============ دوال النسخ ============
+function copyText(txt) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => toastMsg('✅ تم النسخ', '#2ecc71'));
+    } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toastMsg('✅ تم النسخ', '#2ecc71');
+    }
+}
+function copyPass() {
+    const pw = passOutput.value;
+    if (!pw) { toastMsg('⚠️ لا توجد كلمة سر', '#e74c3c'); return; }
+    copyText(pw);
+    addHistory(pw);
+}
+
+// ============ دوال القائمة ============
+function toggleMenu() { menu.classList.toggle('show'); }
+function genMultiple() {
+    menu.classList.remove('show');
+    let pws = [];
+    for (let i=0; i<5; i++) { generate(); pws.push(passOutput.value); }
+    passOutput.value = pws[4];
+    updateStrength(pws[4]);
+    copyText(pws.join('\n'));
+    pws.forEach(p => addHistory(p));
+}
+function toggleSimilar() {
+    menu.classList.remove('show');
+    excludeSimilar = !excludeSimilar;
+    toastMsg(excludeSimilar ? '🚫 استبعاد الأحرف المتشابهة' : '✅ جميع الأحرف متاحة', excludeSimilar?'#f39c12':'#2ecc71');
+    generate();
+}
+function saveFile() {
+    menu.classList.remove('show');
+    const pw = passOutput.value;
+    if (!pw) { toastMsg('⚠️ لا توجد كلمة سر', '#e74c3c'); return; }
+    const blob = new Blob(['كلمة السر: '+pw+'\nالتاريخ: '+new Date().toLocaleString('ar-SA')], {type:'text/plain'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'كلمة_السر.txt';
+    a.click();
+    toastMsg('💾 تم الحفظ', '#2ecc71');
+}
+function resetAll() {
+    menu.classList.remove('show');
+    lenSlider.value = 12; lenVal.textContent = 12;
+    chkLower.checked = chkUpper.checked = chkNums.checked = chkSyms.checked = true;
+    excludeSimilar = false;
+    generate();
+    toastMsg('🔄 تم إعادة الضبط', '#3498db');
+}
+
+// ============ دوال الإشعار ============
+function toastMsg(msg, clr) {
+    if (toastTimer) clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.style.background = clr;
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ============ مستمعو الأحداث ============
+document.addEventListener('click', e => {
+    if (!e.target.closest('.container') || e.target.closest('.container') && !e.target.closest('.menu-btn') && !e.target.closest('.dropdown')) {
+        menu.classList.remove('show');
+    }
+});
+colorModal.addEventListener('click', e => { if (e.target===colorModal) closeColors(); });
+historyModal.addEventListener('click', e => { if (e.target===historyModal) closeHistory(); });
+document.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', generate));
+lenSlider.addEventListener('input', updateLen);
+
+// ============ بدء التشغيل ============
+(function init() {
+    const saved = localStorage.getItem('pwTheme');
+    if (saved !== null) themeIdx = +saved;
+    setTheme(themeIdx);
+    generate();
+})();
+</script>
+</body>
+</html>
